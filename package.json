@@ -1,0 +1,37 @@
+{
+  "name": "p2p_ethio",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently --kill-others \"turbo -F extension dev\" \"turbo -F web dev\" \"bash scripts/native/task-1.sh\"",
+    "build": "turbo build",
+    "check-types": "turbo check-types",
+    "dev:web": "turbo -F web dev",
+    "dev:server": "bash scripts/native/task-1.sh",
+    "setup:server": "bash scripts/native/task-2.sh",
+    "check:server": "bash scripts/native/task-3.sh",
+    "test:server": "bash scripts/native/task-4.sh",
+    "setup:part:backend:python:fastapi": "bash scripts/native/task-2.sh",
+    "dev:part:backend:python:fastapi": "bash scripts/native/task-1.sh",
+    "check:part:backend:python:fastapi": "bash scripts/native/task-3.sh",
+    "test:part:backend:python:fastapi": "bash scripts/native/task-4.sh",
+    "test": "pnpm --filter web test"
+  },
+  "dependencies": {
+    "@p2p_ethio/env": "workspace:*",
+    "dotenv": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@p2p_ethio/config": "workspace:*",
+    "@types/bun": "catalog:",
+    "concurrently": "^9.2.1",
+    "turbo": "2.10.11",
+    "typescript": "^6.0.3"
+  },
+  "packageManager": "pnpm@12.6.0"
+}
