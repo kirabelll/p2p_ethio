@@ -1,0 +1,14 @@
+# Nixpacks configuration for deploying the Next.js web app from the monorepo root.
+# For the FastAPI backend service, point the service root to `apps/server` (which has its own nixpacks.toml).
+
+[phases.setup]
+nixPkgs = ["nodejs_22", "pnpm"]
+
+[phases.install]
+cmds = ["pnpm install --frozen-lockfile"]
+
+[phases.build]
+cmds = ["pnpm --filter web build"]
+
+[start]
+cmd = "pnpm --filter web start -- -p ${PORT:-3001}"

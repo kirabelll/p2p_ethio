@@ -2,24 +2,35 @@
 # ruff: noqa: I001
 
 import os
-
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from dotenv import load_dotenv
 
-from fastapi import FastAPI, HTTPException
+_SERVER_DIR = Path(__file__).resolve().parents[2]
+_ROOT_DIR = _SERVER_DIR.parents[1]
+load_dotenv(_SERVER_DIR / ".env")
+load_dotenv(_ROOT_DIR / ".env")
+
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from app.kyc import router as kyc_router
 from app.schemas import ItemCreate, ItemResponse, MessageCreate, MessageResponse
 from app.settings import get_settings
-from app.users import auth_router, register_router
-
-
-load_dotenv()
+from app.users import (
+    User,
+    UserRead,
+    auth_router,
+    current_active_user,
+    ensure_auth_schema,
+    register_router,
+)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Application lifespan handler."""
+    await ensure_auth_schema()
     yield
 
 
@@ -42,6 +53,13 @@ app.add_middleware(
 
 app.include_router(auth_router, prefix="/auth/jwt", tags=["auth"])
 app.include_router(register_router, prefix="/auth", tags=["auth"])
+app.include_router(kyc_router)
+
+
+@app.get("/auth/me", response_model=UserRead, tags=["auth"])
+async def get_me(user: User = Depends(current_active_user)):
+    """Return the currently authenticated user."""
+    return user
 
 @app.get("/")
 async def root():
